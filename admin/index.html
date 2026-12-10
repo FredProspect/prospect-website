@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prospect · Waitlist tracker</title>
+<link rel="stylesheet" href="/admin/waitlist.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Waitlist tracker</h1>
+    <div class="actions" id="actions" hidden>
+      <button id="refresh" type="button">Refresh</button>
+      <button id="csv" type="button">Download CSV</button>
+      <button id="signout" type="button" class="ghost">Sign out</button>
+    </div>
+  </header>
+
+  <form id="login">
+    <label for="token">Admin token</label>
+    <input id="token" type="password" autocomplete="current-password" required>
+    <button type="submit">Open tracker</button>
+    <p id="error" role="alert"></p>
+  </form>
+
+  <section id="dash" hidden>
+    <div class="stats">
+      <div><span id="s-total">0</span><small>Total signups</small></div>
+      <div><span id="s-today">0</span><small>Today</small></div>
+      <div><span id="s-week">0</span><small>Last 7 days</small></div>
+      <div><span id="s-month">0</span><small>Last 30 days</small></div>
+    </div>
+    <div class="panel">
+      <h2>Signups per day <small>(last 30 days)</small></h2>
+      <div id="chart" class="chart"></div>
+    </div>
+    <div class="panel">
+      <h2>By source</h2>
+      <ul id="sources" class="sources"></ul>
+    </div>
+    <div class="panel">
+      <div class="row"><h2>Signups</h2><input id="search" type="search" placeholder="Filter by email or source"></div>
+      <table>
+        <thead><tr><th>Email</th><th>Joined</th><th>Source</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="updated" class="muted"></p>
+    </div>
+  </section>
+</main>
+<script src="/admin/waitlist.js"></script>
+</body>
+</html>
