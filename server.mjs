@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { mkdirSync, chmodSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -11,8 +11,6 @@ export function createApp(config = {}) {
   const dbPath = config.dbPath || process.env.WAITLIST_DB;
   const secret = config.secret || process.env.WAITLIST_RATE_SECRET;
   const additionalOrigin = config.additionalOrigin || process.env.ADDITIONAL_PUBLIC_ORIGIN;
-  const adminToken = config.adminToken || process.env.WAITLIST_ADMIN_TOKEN;
-  const adminDir = resolve(config.adminDir || new URL('./admin', import.meta.url).pathname);
   const allowedOrigins = new Set([origin, ...(additionalOrigin ? [additionalOrigin] : [])]);
   let db;
   if (dbPath && secret?.length >= 32) {
@@ -30,31 +28,6 @@ export function createApp(config = {}) {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://prospect-public-website-staging.up.railway.app; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     const url = new URL(req.url, origin);
-    if (url.pathname === '/api/admin/waitlist') {
-      if (req.method !== 'GET') return reply(res, 405, { error: 'Use GET.' });
-      const given = Buffer.from((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
-      const expected = Buffer.from(adminToken || '');
-      const digest = b => createHmac('sha256', 'admin').update(b).digest();
-      if (!adminToken || adminToken.length < 16 || !timingSafeEqual(digest(given), digest(expected))) return reply(res, 401, { error: 'Unauthorised.' });
-      if (!db) return reply(res, 503, { error: 'Waitlist database unavailable.' });
-      const rows = db.prepare('SELECT email, created_at, source, consent_version FROM waitlist ORDER BY created_at DESC').all();
-      res.setHeader('X-Robots-Tag', 'noindex');
-      if (url.searchParams.get('format') === 'csv') {
-        const cell = v => { const t = String(v ?? ''); return /^[=+\-@]/.test(t) ? `"'${t.replace(/"/g, '""')}"` : `"${t.replace(/"/g, '""')}"`; };
-        const csv = ['email,created_at,source,consent_version', ...rows.map(r => [r.email, r.created_at, r.source, r.consent_version].map(cell).join(','))].join('\n');
-        res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="prospect-waitlist-${new Date().toISOString().slice(0, 10)}.csv"` });
-        return res.end(csv);
-      }
-      return reply(res, 200, { total: rows.length, signups: rows });
-    }
-    const adminFiles = { '/admin/waitlist': ['index.html', 'text/html; charset=utf-8'], '/admin/waitlist/': ['index.html', 'text/html; charset=utf-8'], '/admin/waitlist.js': ['waitlist.js', 'text/javascript'], '/admin/waitlist.css': ['waitlist.css', 'text/css'] };
-    if (adminFiles[url.pathname] && ['GET', 'HEAD'].includes(req.method)) {
-      const [name, type] = adminFiles[url.pathname];
-      try {
-        res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
-        return res.end(req.method === 'HEAD' ? undefined : readFileSync(resolve(adminDir, name)));
-      } catch { return reply(res, 404, { error: 'Not found.' }); }
-    }
     if (url.pathname === '/api/waitlist') {
       if (allowedOrigins.has(req.headers.origin)) {
         res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
