@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { createApp, openWaitlist, standingFor } from '../server.mjs';
+import { createApp, openWaitlist, standingFor, tierFor } from '../server.mjs';
 const secret = 'controlled-test-secret-32-characters-long';
 async function start(config = {}) {
   const server = createApp({ origin: 'https://prospectpartnership.co.uk', ...config });
@@ -134,9 +134,10 @@ test('referrals: legacy rows migrate, referrers move up, codes are validated, ex
     const moved = (await (await status(late.code)).json()).referral;
     assert.deepEqual([moved.referrals, moved.tier], [1, 'low']);
     for (const n of [2, 3]) await join_(`more${n}@example.com`, late.code);
-    assert.equal((await (await status(late.code)).json()).referral.tier, 'medium', 'three referrals reach the middle');
+    assert.equal((await (await status(late.code)).json()).referral.tier, 'medium', 'three referrals earn beta access');
     for (const n of [4, 5]) await join_(`more${n}@example.com`, late.code);
-    assert.equal((await (await status(late.code)).json()).referral.tier, 'high', 'five referrals are high up');
+    assert.equal((await (await status(late.code)).json()).referral.tier, 'medium', 'five referrals are still beta');
+    assert.deepEqual([9, 10].map(tierFor), ['medium', 'high'], 'ten referrals make a Founding Member');
 
     await join_('ghost@example.com', 'ZZZZZZZZ');
     await join_('late@example.com', late.code);

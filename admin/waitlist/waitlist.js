@@ -38,6 +38,9 @@ function render() {
   $('s-month').textContent = since(30);
   $('s-confirmed').textContent = signups.filter(s => s.confirmed_at).length;
   $('s-referred').textContent = signups.filter(s => s.referred_by).length;
+  // Same thresholds as tierFor in server.mjs; the export counts confirmed referrals once email confirmation is on.
+  $('s-beta').textContent = signups.filter(s => +s.referrals >= 3 && +s.referrals < 10).length;
+  $('s-founding').textContent = signups.filter(s => +s.referrals >= 10).length;
 
   const counts = {};
   for (const s of signups) counts[s.created_at.slice(0, 10)] = (counts[s.created_at.slice(0, 10)] || 0) + 1;
@@ -54,7 +57,7 @@ function render() {
 
   const q = $('search').value.trim().toLowerCase();
   const shown = signups.filter(s => !q || s.email.includes(q) || (s.source || '').toLowerCase().includes(q));
-  $('rows').replaceChildren(...shown.map(s => { const tr = el('tr'); tr.append(el('td', s.position), el('td', s.email), el('td', fmt(s.created_at)), el('td', s.source || '—'), el('td', s.confirmed_at ? fmt(s.confirmed_at) : '—'), el('td', s.referrals || '0')); return tr; }));
+  $('rows').replaceChildren(...shown.map(s => { const tr = el('tr'); tr.append(el('td', s.position), el('td', s.email), el('td', fmt(s.created_at)), el('td', s.source || '—'), el('td', s.confirmed_at ? fmt(s.confirmed_at) : '—'), el('td', s.referrals || '0'), el('td', +s.referrals >= 10 ? 'Founding Member' : +s.referrals >= 3 ? 'January beta' : '—')); return tr; }));
   $('updated').textContent = `Showing ${shown.length} of ${signups.length} · updated ${new Date().toLocaleTimeString('en-GB')}`;
 }
 

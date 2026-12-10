@@ -288,6 +288,11 @@ details[open]::details-content{block-size:auto}
 @keyframes card-in{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .referral-eyebrow{font-size:.875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--signal)}
 .referral-place{margin-top:.5rem;font-size:clamp(2rem,1.6rem + 1.6vw,2.8rem);font-weight:600;letter-spacing:-.035em;line-height:1.05;color:var(--ink)}
+.reward-ladder{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:6px;font-size:.92rem;color:var(--ink-2)}
+.reward-ladder li{padding:8px 12px;border-radius:12px;border:1px solid var(--line-2)}
+.reward-ladder b{color:var(--ink);font-weight:600;margin-right:.5em}
+.reward-ladder li.is-won{border-color:rgba(43,196,138,.55);background:rgba(43,196,138,.1)}
+.reward-ladder li.is-won b{color:var(--signal)}
 .referral-behind{margin-top:.35rem;font-size:.95rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .referral-share{display:flex;flex-wrap:wrap;gap:8px;margin-top:.8rem}
 .referral-share .btn{height:40px;padding:0 1.1em;font-size:.88rem}

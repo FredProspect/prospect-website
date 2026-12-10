@@ -31,9 +31,9 @@ const describeError = (error: unknown) => {
 };
 
 const TIERS = {
-  low: { label: 'Low on the list', step: 1, next: (r: number) => `Refer ${3 - r} more ${3 - r === 1 ? 'friend' : 'friends'} to move to the middle of the list.` },
-  medium: { label: 'Middle of the list', step: 2, next: (r: number) => `Refer ${5 - r} more ${5 - r === 1 ? 'friend' : 'friends'} to move high up the list.` },
-  high: { label: 'High up the list', step: 3, next: () => 'You’re among the first in line for beta invitations. Keep sharing to stay there.' }
+  low: { label: 'On the list', step: 1, next: (r: number) => `Refer ${3 - r} more ${3 - r === 1 ? 'friend' : 'friends'} to get beta access in January.` },
+  medium: { label: 'January beta access', step: 2, next: (r: number) => `You’re in the January beta. Refer ${10 - r} more ${10 - r === 1 ? 'friend' : 'friends'} to become a Founding Member.` },
+  high: { label: 'Founding Member', step: 3, next: () => 'You’re a Founding Member. We’ll be in touch with your badge, discount and Discord invite.' }
 } as const;
 
 /** Shared by both forms: every Waitlist instance on the page shows the same standing. */
@@ -84,9 +84,13 @@ const ReferralCard = ({ standing, onReset, suffix }: { standing: Standing; onRes
       <p className="referral-eyebrow">{standing.position ? 'Your place in line' : 'You’re on the list'}</p>
       <p className="referral-place">{standing.position ? `#${standing.position.toLocaleString('en-GB')}` : tier.label}</p>
       {!!standing.behind && <p className="referral-behind">{standing.behind.toLocaleString('en-GB')} {standing.behind === 1 ? 'person' : 'people'} behind you</p>}
+      <ol className="reward-ladder" aria-label="Referral rewards">
+        <li className={standing.referrals >= 3 ? 'is-won' : ''}><b>3 referrals</b> January beta access</li>
+        <li className={standing.referrals >= 10 ? 'is-won' : ''}><b>10 referrals</b> Founding Member: 25% off for life, a badge and a private Discord channel with the founder</li>
+      </ol>
       <div className="tier-meter" aria-hidden="true">{[1, 2, 3].map(step => <span key={step} className={step <= tier.step ? 'is-on' : ''} />)}</div>
       <p className="referral-copy">
-        <strong>{tier.next(standing.referrals)}</strong> Each confirmed referral moves you ahead of everyone with fewer. Beta invitations go to the top of the list first.
+        <strong>{tier.next(standing.referrals)}</strong> Each confirmed referral also moves you ahead of everyone with fewer.
         {standing.referrals > 0 && <> You’ve referred {standing.referrals} so far.</>}
       </p>
       <div className="referral-link">
@@ -186,7 +190,7 @@ export const Waitlist = ({ suffix = '' }: { suffix?: string }) => {
         <input type="checkbox" id={id('consent')} name="consent" required />
         <span>I agree to receive emails about Prospect’s launch and early access. I can withdraw consent at any time by emailing Prospect.</span>
       </label>
-      <p className="fine" id={id('privacy-note')}>Read our <a href="/privacy/">privacy notice</a>. Beta places are limited and not guaranteed.</p>
+      <p className="fine" id={id('privacy-note')}>Read our <a href="/privacy/">privacy notice</a>. Refer 3 friends for January beta access, 10 to become a Founding Member.</p>
       <div id={id('form-status')} className={`form-status${status.tone === 'error' ? ' error' : ''}`} role="status" aria-live="polite" tabIndex={-1}>{status.message}</div>
       <noscript><p className="fine">JavaScript is required to submit this form. You can <a href={`mailto:${EMAIL}`}>contact the founder</a> for help.</p></noscript>
     </form>

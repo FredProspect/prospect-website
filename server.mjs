@@ -52,8 +52,8 @@ const ranked = confirmedOnly => `WITH scored AS (
   SELECT s.*, (SELECT COUNT(*) FROM scored o WHERE o.referrals > s.referrals OR (o.referrals = s.referrals AND o.created_at < s.created_at)) + 1 AS position
   FROM scored s`;
 
-// Tier thresholds: 0-2 referrals low, 3-4 medium, 5+ high.
-export const tierFor = referrals => (referrals >= 5 ? 'high' : referrals >= 3 ? 'medium' : 'low');
+// Reward tiers: 3 confirmed referrals ('medium') earn January beta access, 10 ('high') make a Founding Member.
+export const tierFor = referrals => (referrals >= 10 ? 'high' : referrals >= 3 ? 'medium' : 'low');
 
 export function standingFor(db, code, confirmedOnly = false) {
   const row = db.prepare(`SELECT referral_code, confirmed_at, created_at, ${referralCount(confirmedOnly)} AS referrals FROM waitlist w WHERE referral_code = ?`).get(code);
