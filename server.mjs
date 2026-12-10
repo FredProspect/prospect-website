@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, chmodSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve, extname } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createResendMailer, confirmationEmail } from './waitlist-mail.mjs';
 
 const CONSENT_VERSION = 'waitlist-2026-11-16';
@@ -77,6 +77,7 @@ export function createApp(config = {}) {
   const dbPath = config.dbPath || process.env.WAITLIST_DB;
   const secret = config.secret || process.env.WAITLIST_RATE_SECRET;
   const adminToken = config.adminToken ?? process.env.WAITLIST_ADMIN_TOKEN;
+  const adminDir = resolve(config.adminDir || fileURLToPath(new URL('./admin', import.meta.url)));
   const additionalOrigin = config.additionalOrigin || process.env.ADDITIONAL_PUBLIC_ORIGIN;
   const allowedOrigins = new Set([origin, ...(additionalOrigin ? [additionalOrigin] : [])]);
   const db = dbPath && secret?.length >= 32 ? openWaitlist(dbPath) : null;
@@ -215,6 +216,15 @@ export function createApp(config = {}) {
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://prospect-public-website-staging.up.railway.app; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     const url = new URL(req.url, origin);
     if (url.pathname.startsWith('/api/waitlist')) return waitlistApi(req, res, url);
+    // Waitlist tracker: static admin page. The data comes from /api/waitlist/export, which checks the admin token.
+    const adminFile = { '/admin/waitlist': ['index.html', 'text/html; charset=utf-8'], '/admin/waitlist/': ['index.html', 'text/html; charset=utf-8'], '/admin/waitlist.js': ['waitlist.js', 'text/javascript'], '/admin/waitlist.css': ['waitlist.css', 'text/css'] }[url.pathname];
+    if (adminFile && ['GET', 'HEAD'].includes(req.method)) {
+      try {
+        const body = readFileSync(resolve(adminDir, adminFile[0]));
+        res.writeHead(200, { 'Content-Type': adminFile[1], 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+        return res.end(req.method === 'HEAD' ? undefined : body);
+      } catch { return reply(res, 404, { error: 'Not found.' }); }
+    }
     // This service also answers on its Railway domain; keep that copy of the site out of search results.
     if (req.headers.host && req.headers.host !== new URL(origin).host) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     if (!['GET', 'HEAD'].includes(req.method)) return reply(res, 405, { error: 'Method not allowed.' });

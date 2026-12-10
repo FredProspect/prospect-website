@@ -1,0 +1,29 @@
+:root { --bg:#f7f6f2; --card:#fff; --ink:#1b1b1a; --muted:#6b6a65; --line:#e4e2dc; --accent:#2f5d50; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
+h1 { font-size:24px; margin:0; } h2 { font-size:15px; margin:0 0 14px; } h2 small { color:var(--muted); font-weight:400; }
+button { font:inherit; border:1px solid var(--accent); background:var(--accent); color:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; }
+button.ghost { background:transparent; color:var(--accent); }
+.actions { display:flex; gap:8px; }
+input { font:inherit; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+#login { max-width:360px; display:grid; gap:10px; background:var(--card); padding:24px; border-radius:12px; border:1px solid var(--line); }
+#error { color:#a33; margin:0; min-height:1.5em; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:12px; }
+.stats div { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+.stats span { display:block; font-size:32px; font-weight:600; font-variant-numeric:tabular-nums; }
+.stats small, .muted { color:var(--muted); }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:12px; }
+.chart { display:flex; align-items:flex-end; gap:3px; height:160px; border-bottom:1px solid var(--line); }
+.chart div { flex:1; background:var(--accent); border-radius:3px 3px 0 0; min-height:1px; opacity:.85; }
+.chart div:hover { opacity:1; }
+.sources { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+.sources li { display:grid; grid-template-columns:160px 1fr 48px; gap:12px; align-items:center; }
+.sources .bar { height:10px; background:var(--accent); border-radius:5px; }
+.sources b { text-align:right; font-variant-numeric:tabular-nums; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; } .row h2 { margin:0; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); font-size:14px; }
+th { color:var(--muted); font-weight:500; }
