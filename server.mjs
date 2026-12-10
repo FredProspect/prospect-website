@@ -6,6 +6,7 @@ import { dirname, resolve, extname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createResendMailer, confirmationEmail } from './waitlist-mail.mjs';
 
+export const SHOW_POSITION_FROM = 100;
 const CONSENT_VERSION = 'waitlist-2026-11-16';
 // Unambiguous alphabet (no 0/O, 1/I/L) so codes survive being read aloud or retyped.
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -60,7 +61,9 @@ export function standingFor(db, code, confirmedOnly = false) {
   // Same order as the export: more referrals first, then earlier signup.
   const ahead = db.prepare(`SELECT COUNT(*) AS n FROM waitlist w WHERE ${referralCount(confirmedOnly)} > ? OR (${referralCount(confirmedOnly)} = ? AND w.created_at < ?)`).get(row.referrals, row.referrals, row.created_at).n;
   const total = db.prepare('SELECT COUNT(*) AS n FROM waitlist').get().n;
-  return { code: row.referral_code, referrals: row.referrals, tier: tierFor(row.referrals), confirmed: !confirmedOnly || Boolean(row.confirmed_at), position: ahead + 1, behind: total - ahead - 1 };
+  const standing = { code: row.referral_code, referrals: row.referrals, tier: tierFor(row.referrals), confirmed: !confirmedOnly || Boolean(row.confirmed_at) };
+  // A small list looks empty as a number, so the exact place (which reveals the list size) appears only from 100 members.
+  return total >= SHOW_POSITION_FROM ? { ...standing, position: ahead + 1, behind: total - ahead - 1 } : standing;
 }
 
 export function exportCsv(db, confirmedOnly = false) {

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { createApp } from '../server.mjs';
+import { createApp, openWaitlist, standingFor } from '../server.mjs';
 const secret = 'controlled-test-secret-32-characters-long';
 async function start(config = {}) {
   const server = createApp({ origin: 'https://prospectpartnership.co.uk', ...config });
@@ -123,8 +123,7 @@ test('referrals: legacy rows migrate, referrers move up, codes are validated, ex
     const status = code => fetch(`${app.url}/api/waitlist/status?code=${code}`);
     const late = await join_('late@example.com');
     assert.match(late.code, /^[A-HJKMNP-Z2-9]{8}$/);
-    assert.deepEqual(Object.keys(late).sort(), ['behind', 'code', 'confirmed', 'position', 'referrals', 'tier']);
-    assert.deepEqual([late.position, late.behind], [2, 0], 'the legacy member joined first');
+    assert.deepEqual(Object.keys(late).sort(), ['code', 'confirmed', 'referrals', 'tier'], 'a small list hides place and size');
     assert.equal(late.confirmed, true, 'without email configured everyone counts as confirmed');
     assert.equal(late.tier, 'low');
     const early = new DatabaseSync(dbPath, { readOnly: true }).prepare('SELECT referral_code FROM waitlist WHERE email = ?').get('early@example.com');
@@ -133,7 +132,7 @@ test('referrals: legacy rows migrate, referrers move up, codes are validated, ex
     const friend = await join_('friend@example.com', late.code.toLowerCase());
     assert.equal(friend.referrals, 0);
     const moved = (await (await status(late.code)).json()).referral;
-    assert.deepEqual([moved.referrals, moved.tier, moved.position], [1, 'low', 1], 'one referral jumps ahead of the earlier member');
+    assert.deepEqual([moved.referrals, moved.tier], [1, 'low']);
     for (const n of [2, 3]) await join_(`more${n}@example.com`, late.code);
     assert.equal((await (await status(late.code)).json()).referral.tier, 'medium', 'three referrals reach the middle');
     for (const n of [4, 5]) await join_(`more${n}@example.com`, late.code);
@@ -224,4 +223,17 @@ test('SEO: unique keyword titles, redirects for retired URLs, structured data, n
     assert.match(retired, /rel="canonical" href="https:\/\/prospectpartnership.co.uk\/about\/"/);
     assert.equal((await fetch(app.url + '/')).headers.get('x-robots-tag'), 'noindex, nofollow', 'non-canonical host is noindexed');
   } finally { await app.close(); }
+});
+
+test('exact place in line appears from 100 members, in export order', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'prospect-position-'));
+  const db = openWaitlist(join(folder, 'w.sqlite'));
+  try {
+    const add = (i, ref) => db.prepare('INSERT INTO waitlist (email, created_at, consent_version, consent_at, referral_code, referred_by) VALUES (?, ?, ?, ?, ?, ?)').run(`m${i}@example.com`, new Date(1e12 + i * 1000).toISOString(), 'v', 'v', `CODE${String(i).padStart(4, '0')}`, ref ?? null);
+    for (let i = 0; i < 99; i++) add(i);
+    assert.equal(standingFor(db, 'CODE0050').position, undefined, '99 members: hidden');
+    add(99, 'CODE0050');
+    assert.deepEqual([standingFor(db, 'CODE0050').position, standingFor(db, 'CODE0050').behind], [1, 99], 'a referral jumps to the front');
+    assert.deepEqual([standingFor(db, 'CODE0000').position, standingFor(db, 'CODE0099').position], [2, 100]);
+  } finally { db.close(); rmSync(folder, { recursive: true, force: true }); }
 });
