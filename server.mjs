@@ -149,7 +149,7 @@ export function createApp(config = {}) {
     if (req.method === 'OPTIONS') {
       if (!allowedOrigins.has(req.headers.origin)) return reply(res, 403, { error: 'Origin not allowed.' });
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization'); // Authorization: the admin tracker page on the public site reads /export
       res.setHeader('Access-Control-Max-Age', '600');
       res.writeHead(204); return res.end();
     }

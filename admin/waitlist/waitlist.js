@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const KEY = 'prospect-admin-token';
 let signups = [];
 
-const api = () => fetch('/api/waitlist/export', {
+const api = () => fetch('https://prospect-public-website-staging.up.railway.app/api/waitlist/export', {
   headers: { Authorization: 'Bearer ' + sessionStorage.getItem(KEY) }, cache: 'no-store'
 });
 
