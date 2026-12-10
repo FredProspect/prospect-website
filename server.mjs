@@ -51,12 +51,16 @@ const ranked = confirmedOnly => `WITH scored AS (
   SELECT s.*, (SELECT COUNT(*) FROM scored o WHERE o.referrals > s.referrals OR (o.referrals = s.referrals AND o.created_at < s.created_at)) + 1 AS position
   FROM scored s`;
 
-// Members see a tier, never their exact place or the list size: 0-2 referrals low, 3-4 medium, 5+ high.
+// Tier thresholds: 0-2 referrals low, 3-4 medium, 5+ high.
 export const tierFor = referrals => (referrals >= 5 ? 'high' : referrals >= 3 ? 'medium' : 'low');
 
 export function standingFor(db, code, confirmedOnly = false) {
-  const row = db.prepare(`SELECT referral_code, confirmed_at, ${referralCount(confirmedOnly)} AS referrals FROM waitlist w WHERE referral_code = ?`).get(code);
-  return row ? { code: row.referral_code, referrals: row.referrals, tier: tierFor(row.referrals), confirmed: !confirmedOnly || Boolean(row.confirmed_at) } : null;
+  const row = db.prepare(`SELECT referral_code, confirmed_at, created_at, ${referralCount(confirmedOnly)} AS referrals FROM waitlist w WHERE referral_code = ?`).get(code);
+  if (!row) return null;
+  // Same order as the export: more referrals first, then earlier signup.
+  const ahead = db.prepare(`SELECT COUNT(*) AS n FROM waitlist w WHERE ${referralCount(confirmedOnly)} > ? OR (${referralCount(confirmedOnly)} = ? AND w.created_at < ?)`).get(row.referrals, row.referrals, row.created_at).n;
+  const total = db.prepare('SELECT COUNT(*) AS n FROM waitlist').get().n;
+  return { code: row.referral_code, referrals: row.referrals, tier: tierFor(row.referrals), confirmed: !confirmedOnly || Boolean(row.confirmed_at), position: ahead + 1, behind: total - ahead - 1 };
 }
 
 export function exportCsv(db, confirmedOnly = false) {

@@ -288,6 +288,9 @@ details[open]::details-content{block-size:auto}
 @keyframes card-in{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .referral-eyebrow{font-size:.875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--signal)}
 .referral-place{margin-top:.5rem;font-size:clamp(2rem,1.6rem + 1.6vw,2.8rem);font-weight:600;letter-spacing:-.035em;line-height:1.05;color:var(--ink)}
+.referral-behind{margin-top:.35rem;font-size:.95rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.referral-share{display:flex;flex-wrap:wrap;gap:8px;margin-top:.8rem}
+.referral-share .btn{height:40px;padding:0 1.1em;font-size:.88rem}
 .tier-meter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:1rem;max-width:280px}
 .tier-meter span{height:6px;border-radius:3px;background:rgba(236,236,230,.1);transition:background .6s var(--ease)}
 .tier-meter span.is-on{background:var(--signal)}

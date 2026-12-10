@@ -123,7 +123,8 @@ test('referrals: legacy rows migrate, referrers move up, codes are validated, ex
     const status = code => fetch(`${app.url}/api/waitlist/status?code=${code}`);
     const late = await join_('late@example.com');
     assert.match(late.code, /^[A-HJKMNP-Z2-9]{8}$/);
-    assert.deepEqual(Object.keys(late).sort(), ['code', 'confirmed', 'referrals', 'tier'], 'no position or list size is exposed');
+    assert.deepEqual(Object.keys(late).sort(), ['behind', 'code', 'confirmed', 'position', 'referrals', 'tier']);
+    assert.deepEqual([late.position, late.behind], [2, 0], 'the legacy member joined first');
     assert.equal(late.confirmed, true, 'without email configured everyone counts as confirmed');
     assert.equal(late.tier, 'low');
     const early = new DatabaseSync(dbPath, { readOnly: true }).prepare('SELECT referral_code FROM waitlist WHERE email = ?').get('early@example.com');
@@ -132,7 +133,7 @@ test('referrals: legacy rows migrate, referrers move up, codes are validated, ex
     const friend = await join_('friend@example.com', late.code.toLowerCase());
     assert.equal(friend.referrals, 0);
     const moved = (await (await status(late.code)).json()).referral;
-    assert.deepEqual([moved.referrals, moved.tier], [1, 'low']);
+    assert.deepEqual([moved.referrals, moved.tier, moved.position], [1, 'low', 1], 'one referral jumps ahead of the earlier member');
     for (const n of [2, 3]) await join_(`more${n}@example.com`, late.code);
     assert.equal((await (await status(late.code)).json()).referral.tier, 'medium', 'three referrals reach the middle');
     for (const n of [4, 5]) await join_(`more${n}@example.com`, late.code);

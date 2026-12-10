@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { EMAIL } from './content';
 
 type Status = { tone: 'idle' | 'busy' | 'done' | 'error'; message: string };
-export type Standing = { code: string; referrals: number; tier: 'low' | 'medium' | 'high'; confirmed?: boolean };
+export type Standing = { code: string; referrals: number; tier: 'low' | 'medium' | 'high'; confirmed?: boolean; position?: number; behind?: number };
 
 /** Outcome of arriving from the confirmation email (?confirmed=1 or ?confirmed=invalid), shown once. */
 let arrival: 'confirmed' | 'invalid' | null = null;
@@ -69,16 +69,24 @@ const ReferralCard = ({ standing, onReset, suffix }: { standing: Standing; onRes
   };
   const share = () => navigator.share?.({ title: 'Prospect', text: 'I’ve joined the Prospect waitlist. Join with my link to help us both move up.', url: link }).catch(() => undefined);
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
+  const pitch = 'I’ve joined the Prospect waitlist. Join with my link to help us both move up.';
+  const shareLinks = [
+    ['WhatsApp', `https://wa.me/?text=${encodeURIComponent(`${pitch} ${link}`)}`],
+    ['X', `https://x.com/intent/post?text=${encodeURIComponent(pitch)}&url=${encodeURIComponent(link)}`],
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`],
+    ['Email', `mailto:?subject=${encodeURIComponent('Join me on the Prospect waitlist')}&body=${encodeURIComponent(`${pitch}\n\n${link}`)}`]
+  ];
   return (
     <div className="referral-card" role="region" aria-label="Your waitlist place">
       {arrival === 'confirmed' && standing.confirmed !== false && <p className="referral-notice is-good" role="status">Email confirmed. Your place is secured.</p>}
       {arrival === 'invalid' && <p className="referral-notice" role="status">That confirmation link has expired or was already used.{standing.confirmed === false ? ' Send yourself a new one below.' : ''}</p>}
       {standing.confirmed === false && <ConfirmPrompt code={standing.code} />}
-      <p className="referral-eyebrow">You’re on the list</p>
-      <p className="referral-place">{tier.label}</p>
+      <p className="referral-eyebrow">{standing.position ? 'Your place in line' : 'You’re on the list'}</p>
+      <p className="referral-place">{standing.position ? `#${standing.position.toLocaleString('en-GB')}` : tier.label}</p>
+      {!!standing.behind && <p className="referral-behind">{standing.behind.toLocaleString('en-GB')} {standing.behind === 1 ? 'person' : 'people'} behind you</p>}
       <div className="tier-meter" aria-hidden="true">{[1, 2, 3].map(step => <span key={step} className={step <= tier.step ? 'is-on' : ''} />)}</div>
       <p className="referral-copy">
-        <strong>{tier.next(standing.referrals)}</strong> Beta invitations go to the top of the list first.
+        <strong>{tier.next(standing.referrals)}</strong> Each confirmed referral moves you ahead of everyone with fewer. Beta invitations go to the top of the list first.
         {standing.referrals > 0 && <> You’ve referred {standing.referrals} so far.</>}
       </p>
       <div className="referral-link">
@@ -87,6 +95,9 @@ const ReferralCard = ({ standing, onReset, suffix }: { standing: Standing; onRes
         <button type="button" className="btn btn-solid" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
         {canShare && <button type="button" className="btn btn-ghost" onClick={share}>Share</button>}
       </div>
+      <nav className="referral-share" aria-label="Share your referral link">
+        {shareLinks.map(([name, href]) => <a key={name} className="btn btn-ghost" href={href} target="_blank" rel="noopener noreferrer">{name}</a>)}
+      </nav>
       <button type="button" className="referral-reset" onClick={onReset}>Not you? Join with another email</button>
     </div>
   );
