@@ -43,7 +43,7 @@ try {
     const cta = await page.locator('.hero .submit').boundingBox();
     assert.ok(cta.y >= 0 && cta.y + cta.height <= height, `${width}: hero CTA visible`);
     await page.locator('[data-preview=builder]').click();
-    await page.waitForFunction(() => document.querySelector('[data-preview=builder]').getAttribute('aria-pressed') === 'true' && document.querySelector('#product-screen').src.endsWith('strategy-builder.jpg'));
+    await page.waitForFunction(() => document.querySelector('[data-preview=builder]').getAttribute('aria-pressed') === 'true' && document.querySelector('#product-screen').src.endsWith('find.jpg'));
     await page.locator('[data-preview=home]').click();
     await page.waitForFunction(() => document.querySelector('[data-preview=home]').getAttribute('aria-pressed') === 'true');
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -59,7 +59,7 @@ try {
     await page.waitForSelector('.referral-card');
     const link = await page.locator('.hero .referral-link input').inputValue();
     assert.match(link, /\?ref=[A-HJKMNP-Z2-9]{8}$/, 'referral link shown after joining');
-    assert.equal(await page.locator('.hero .referral-place').textContent(), 'Low on the list');
+    assert.equal(await page.locator('.hero .referral-place').textContent(), 'On the list');
     assert.doesNotMatch(await page.locator('.hero .referral-card').textContent(), /#\d| of \d/, 'no position or total shown');
     const referralAxe = await new AxeBuilder({ page }).include('.referral-card').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     assert.equal(referralAxe.violations.length, 0, JSON.stringify(referralAxe.violations.map(v => v.id)));

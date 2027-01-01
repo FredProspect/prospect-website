@@ -123,8 +123,8 @@ p{margin:0}
 .frame-bar .tag{margin-left:auto}
 .frame-dots{display:flex;gap:6px}
 .frame-dots i{width:9px;height:9px;border-radius:50%;background:var(--line-2)}
-.frame{background:#050e13}
-.frame-shot{width:100%;height:auto;aspect-ratio:1440/971;object-fit:contain;object-position:50% 0;background:#050e13}
+.frame{background:#111111}
+.frame-shot{width:100%;height:auto;aspect-ratio:1440/860;object-fit:contain;object-position:50% 0;background:#111111}
 .preview-controls{display:grid;grid-template-columns:auto 1fr;gap:3rem;align-items:start;margin-top:2.4rem}
 .seg{display:inline-flex;padding:4px;border:1px solid var(--line-2);border-radius:99px}
 .seg button{all:unset;cursor:pointer;padding:.6em 1.2em;border-radius:99px;font-size:.9rem;color:var(--ink-2);transition:background .35s var(--ease),color .3s}

@@ -53,9 +53,9 @@ try {
     assert.deepEqual(smallText, [], 'no reading text below 14px');
 
     await page.locator('[data-preview=builder]').click();
-    await page.waitForFunction(() => document.querySelector('#product-screen').src.endsWith('strategy-builder.jpg'));
+    await page.waitForFunction(() => document.querySelector('#product-screen').src.endsWith('find.jpg'));
     await page.locator('[data-preview=home]').click();
-    await page.waitForFunction(() => document.querySelector('#product-screen').src.endsWith('workspace.jpg'));
+    await page.waitForFunction(() => document.querySelector('#product-screen').src.endsWith('your-idea.jpg'));
     assert.equal(errors.length, 0, errors.join('\n'));
     results.push({ width, typography, living });
     await page.close();
