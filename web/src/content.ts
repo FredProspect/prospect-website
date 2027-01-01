@@ -14,8 +14,8 @@ export const steps: Step[] = [
 export const perks = ['A chance to be selected as a beta tester', 'Refer friends to move up the list', 'Launch news only. No spam, no trading credentials'];
 
 export const previews = {
-  home: { label: 'Your workspace', image: '/assets/product/workspace.jpg', width: 1440, height: 971, alt: 'Prospect prototype home. Create or import a strategy, with no portfolio connected.', title: 'A workspace for what’s next.', copy: 'Start with a strategy idea or bring your existing research. This is a prototype preview, not the released product.' },
-  builder: { label: 'Strategy Builder', image: '/assets/product/strategy-builder.jpg', width: 1440, height: 922, alt: 'Prospect Strategy Builder prototype: describe, understand, prepare, review, continue. The screen states AI drafting is not connected.', title: 'One thought is enough.', copy: 'The prototype builder begins with your idea, then guides you through a structured workflow. AI drafting is not connected in this captured version. This preview does not run a strategy or produce test results.' }
+  home: { label: 'Strategy ideas', image: '/assets/product/workspace.jpg', width: 1440, height: 971, alt: 'Prospect prototype Strategies screen: a map of nine untested strategy ideas, such as price breakout and mean reversion, with no trading account connected.', title: 'Somewhere to start.', copy: 'Explore a map of built-in, untested strategy ideas or create your own. This is a prototype preview, not the released product.' },
+  builder: { label: 'Strategy Builder', image: '/assets/product/strategy-builder.jpg', width: 1440, height: 971, alt: 'Prospect Strategy Builder prototype: a prompt for a new strategy idea beside five steps, describe, understand, prepare, review and continue. The Prospect agent is idle.', title: 'One thought is enough.', copy: 'The prototype builder begins with your idea, then guides you through a structured workflow. AI drafting is not connected in this captured version. This preview does not run a strategy or produce test results.' }
 } as const;
 export type PreviewKey = keyof typeof previews;
 
