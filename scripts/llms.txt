@@ -5,7 +5,7 @@
 Company: Prospect Partnership Ltd, Company No. 15277481, England & Wales. Founder: Fred Boxer.
 
 ## Product
-- [Homepage and waitlist](https://prospectpartnership.co.uk/): overview, prototype screens, how it works, FAQ
+- [Homepage and waitlist](https://prospectpartnership.co.uk/): overview, design previews, how it works, FAQ
 - [Product](https://prospectpartnership.co.uk/product/): the connected research workflow
 
 ## Guides

@@ -107,7 +107,7 @@ const Product = () => {
     <section id="product" className="section product" ref={ref}>
       <div className="wrap section-head">
         <div><p className="eyebrow">The platform</p><h2>A first look at what we’re building.</h2></div>
-        <p>These are genuine prototype screens from the Prospect workspace. Waitlist members are first to see what comes next.</p>
+        <p>These screens preview the design we’re building, with illustrative data. Waitlist members are first to see what comes next.</p>
       </div>
       <div className="wrap frame-stage">
         <div className="frame">
@@ -305,7 +305,7 @@ const Footer = () => {
         <p className="wordmark" aria-hidden="true">{'Prospect'.split('').map((c, i) => <span key={i}>{c}</span>)}</p>
         <div className="legal">
           <p>© 2026 Prospect Partnership Ltd · Company No. 15277481 · England &amp; Wales</p>
-          <p>Prospect is pre-launch and under development. Product previews show the current prototype, not a released service. Trading involves risk of loss. Historical testing does not predict future results. Nothing on this website is investment advice. Prospect does not execute trades or move your funds.</p>
+          <p>Prospect is pre-launch and under development. Product previews show a design mockup with illustrative data, not a released service. Trading involves risk of loss. Historical testing does not predict future results. Nothing on this website is investment advice. Prospect does not execute trades or move your funds.</p>
         </div>
       </div>
     </footer>

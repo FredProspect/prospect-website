@@ -43,7 +43,7 @@ try {
     const cta = await page.locator('.hero .submit').boundingBox();
     assert.ok(cta.y >= 0 && cta.y + cta.height <= height, `${width}: hero CTA visible`);
     await page.locator('[data-preview=builder]').click();
-    await page.waitForFunction(() => document.querySelector('[data-preview=builder]').getAttribute('aria-pressed') === 'true' && document.querySelector('#product-screen').src.endsWith('strategy-builder.jpg'));
+    await page.waitForFunction(() => document.querySelector('[data-preview=builder]').getAttribute('aria-pressed') === 'true' && document.querySelector('#product-screen').src.endsWith('find.jpg'));
     await page.locator('[data-preview=home]').click();
     await page.waitForFunction(() => document.querySelector('[data-preview=home]').getAttribute('aria-pressed') === 'true');
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
